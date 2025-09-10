@@ -1,0 +1,48 @@
+module(
+    name = "lib_a",
+    version = "0.0.1",
+)
+
+local_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:local.bzl", "local_repository")
+
+bazel_dep(name = "bazel_skylib", version = "1.7.1")
+
+bazel_dep(name = "lib_b", version = "")
+local_path_override(
+    module_name = "lib_b",
+    path = "../lib_b",
+)
+
+# ATTEMPT 1:
+# Using local_repository results in:
+# If attempting to use the 'lib_c_dep' module extension:
+#  ERROR: Error computing the main repository mapping: invalid label for module extension found at \
+#    lib_a/MODULE.bazel:21:26: no repo visible as '@lib_b' here
+# Without using the 'lib_c_dep' module extension:
+#  ERROR: no such package '@@[unknown repo 'lib_c' ...
+#local_repository(
+#    name = "lib_b",
+#    path = "../lib_b",
+#)
+
+# ATTEMPT 2:
+# Fails because local_repository won't resolve @lib_b to anything.
+#local_repository(
+#    name = "lib_c",
+#    path = "@lib_b//third_party/lib_c",
+#)
+
+# ATTEMPT 3:
+# Fails because 'third_party/lib_c' does not exist under lib_b, even though it does.
+#relative_repository = use_repo_rule("@lib_b//:deps.bzl", "relative_repository")
+#relative_repository(
+#    name = "lib_c",
+#    path = "third_party/lib_c",
+#    parent = "@lib_b",
+#)
+
+# ATTEMPT 4:
+# Fails for same reason as ATTEMPT 3, just via an extra symlink.
+#lib_c_dep = use_extension("@lib_b//:deps.bzl", "lib_c_dep")
+#use_repo(lib_c_dep, "lib_c")
+

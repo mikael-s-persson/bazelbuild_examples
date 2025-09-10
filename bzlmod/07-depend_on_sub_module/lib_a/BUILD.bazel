@@ -1,0 +1,10 @@
+
+genrule(
+    name = "hello_world_and_all",
+    srcs = ["@lib_b//:hello_world"],
+    outs = ["hello_world_and_all_str"],
+    cmd = "cat $(location @lib_b//:hello_world) > $@; echo All >> $@",
+    visibility = ["//visibility:public"],
+)
+
+

@@ -1,0 +1,10 @@
+
+genrule(
+    name = "hello",
+    srcs = [],
+    outs = ["hello_str"],
+    cmd = "echo Hello > $@",
+    visibility = ["//visibility:public"],
+)
+
+

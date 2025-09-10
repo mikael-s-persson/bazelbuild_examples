@@ -1,0 +1,19 @@
+module(
+    name = "lib_b",
+    version = "0.0.1",
+)
+
+local_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:local.bzl", "local_repository")
+
+bazel_dep(name = "bazel_skylib", version = "1.7.1")
+
+# Works for building lib_b only, will fail when building lib_a, because relative path is wrong relative to lib_a.
+#local_repository(
+#    name = "lib_c",
+#    path = "third_party/lib_c",
+#)
+
+# Works for building lib_b
+# Fails for building at lib_c because 'third_party/lib_c' does not exist (but it actually does in the build cache).
+lib_c_dep = use_extension("//:deps.bzl", "lib_c_dep")
+use_repo(lib_c_dep, "lib_c")
